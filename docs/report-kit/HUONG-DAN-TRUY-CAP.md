@@ -69,9 +69,18 @@ Nhóm chưa có tài khoản Apple Developer, nên không phân phối qua TestF
 3. Product → Scheme → Edit Scheme → Run → Arguments → thêm `-APIBaseURL https://<URL demo>`.
 4. Bấm Run. Ở màn hình đăng nhập, nhập email khách (ví dụ `khach1@example.com`) vào "Đăng nhập bằng email (dev)".
 
-**b) Cài lên iPhone thật bằng Apple ID miễn phí**
-- Bản cài **hết hạn sau 7 ngày**.
-- Mình **chưa kiểm chứng** việc này: app khai báo Sign in with Apple trong entitlements, và tài khoản miễn phí có thể không ký được. Nếu Xcode báo lỗi capability, dùng cách (a).
+**b) Cài lên iPhone thật bằng Apple ID miễn phí** (bản Debug, không cần trả phí)
+1. Xcode → Settings → Accounts → thêm Apple ID của bạn.
+2. Chọn target `iVehicle` → Signing & Capabilities → Team: chọn "<tên bạn> (Personal Team)". Nếu Xcode báo bundle ID đã có người dùng, đổi `Bundle Identifier` thành tên riêng, ví dụ `com.ivehicle.customer.<tên>`, và **không commit** thay đổi này.
+3. Cắm iPhone vào Mac bằng cáp. Trên iPhone, bật Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển, rồi khởi động lại máy.
+4. Thêm tham số `-APIBaseURL https://<URL demo>` như ở cách (a), chọn iPhone của bạn làm đích, bấm Run.
+5. Lần đầu mở app, iPhone báo "nhà phát triển không đáng tin cậy": vào Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị → tin cậy Apple ID của bạn.
+
+Giới hạn của cách (b):
+- Bản cài **hết hạn sau 7 ngày**; khi hết hạn thì bấm Run lại.
+- Mỗi Apple ID miễn phí cài được một số ít app cùng lúc; theo mình biết là 3.
+- Bản Debug **không có thông báo đẩy và Sign in with Apple**, vì hai quyền này cần tài khoản trả phí. Dùng ô "Đăng nhập bằng email (dev)".
+- Mình **chưa thử ký thật** bằng Personal Team. Nếu Xcode vẫn báo lỗi về capability, chụp lỗi gửi nhóm và tạm dùng cách (a).
 
 Các tính năng cần iPhone thật như camera, đọc chữ từ ảnh giấy đăng ký và vị trí thật chỉ chạy đúng ở cách (b). Trình mô phỏng có thể giả lập vị trí qua Features → Location.
 

@@ -5,8 +5,8 @@ import iVehicleDomain
 #endif
 
 enum APIConfig {
-    /// Máy chủ thật (Render, xem `render.yaml`). Phải khớp URL Render cấp cho service `ivehicle-api`; đổi ở đây nếu Render thêm hậu tố.
-    static let productionURL = URL(string: "https://ivehicle-api.onrender.com")!
+    /// Máy chủ demo trên Render (service `ivehicle`, xem docs/report-kit/BAN-GIAO.md).
+    static let productionURL = URL(string: "https://ivehicle.onrender.com")!
 
     /// Debug: backend chạy trên máy Mac này (`npm run dev`). Release: máy chủ thật.
     /// Thử bản Debug với máy chủ thật mà không sửa code: Scheme → Run → Arguments, thêm `-APIBaseURL https://…` (UserDefaults đọc tham số này).

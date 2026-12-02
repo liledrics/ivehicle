@@ -118,7 +118,7 @@ Việc tính phí chỉ bắt đầu sau khi khách duyệt; phụ tùng không 
 ## Triển khai (Render)
 
 `../render.yaml` (Blueprint): web service `ivehicle-api` (Node 26, `rootDir: backend`, migration tự chạy khi khởi động) và PostgreSQL 16 `ivehicle-db`. Render: New → Blueprint → repo `ivehicle`, nhánh `main`; điền `GEMINI_API_KEY`, `VAPID_*` khi được hỏi.
-App khách bản Release và app kỹ thuật viên (EAS `preview`/`production`) trỏ tới `https://ivehicle-api.onrender.com`; nếu Render cấp URL khác thì sửa `APIConfig.productionURL` (`iVehicle/App/APIClient.swift`) và `eas.json`.
+App khách bản Release và app kỹ thuật viên (EAS `preview`/`production`) trỏ tới `https://ivehicle.onrender.com`; nếu Render cấp URL khác thì sửa `APIConfig.productionURL` (`iVehicle/App/APIClient.swift`) và `eas.json`.
 Gói free ngủ sau ~15 phút không có truy cập: bộ quét cảnh báo dừng theo, nên chuyển cấp 24/7 cần gói trả phí.
 
 ## Chưa làm

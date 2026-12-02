@@ -59,10 +59,11 @@ Máy chủ chạy trên **Render** (`render.yaml`). Cơ sở dữ liệu ở **N
 3. Sửa đuôi thành `?sslmode=verify-full` (bỏ `channel_binding`) để thư viện `pg` không cảnh báo. Chuỗi này là **khoá bí mật**: chỉ lưu trong trình quản lý mật khẩu của nhóm.
 
 **b) Máy chủ Render**
-1. Render → New → Blueprint → repo `liledrics/ivehicle`, nhánh `main` (service đã có thì Render đồng bộ theo `render.yaml` mới).
-2. Điền biến Render hỏi: `DATABASE_URL` = chuỗi Neon ở trên; `TEST_LOGIN_CODE`; tuỳ chọn `GEMINI_API_KEY`, `VAPID_*`. Các biến khác đã có sẵn trong `render.yaml`.
-3. Service đã tạo trước đó: vào service → Environment → sửa `DATABASE_URL` thành chuỗi Neon → Save (Render tự deploy lại).
-4. Lấy **URL thật** ở ngay dưới tên service trên dashboard (có thể khác `ivehicle-api.onrender.com`). Mở `<URL>/health`, đúng khi thấy `{"ok":true,"devLogin":true}`. Bảng dữ liệu tự tạo khi máy chủ khởi động.
+Service demo hiện tại của nhóm là **`ivehicle`** (`https://ivehicle.onrender.com`), tạo tay bằng Web Service và chạy kiểu **Docker** (`backend/Dockerfile`). Render **không** áp `render.yaml` vào service tạo tay: mọi biến đặt ở service → Environment.
+1. Biến cần có (Environment): `DATABASE_URL` (chuỗi Neon, bắt buộc), `SESSION_SECRET` (Add variable → Generated secret), `ALLOW_DEV_LOGIN=true`, `DEMO_MODE=true`, `DEMO_CLOCK_OFFSET_MIN=0`, `TRUST_PROXY=true`, `TEST_LOGIN_EMAIL` (chép dòng trong `render.yaml`), `TEST_LOGIN_CODE`; tuỳ chọn `GEMINI_API_KEY`, `VAPID_*`. Image Docker đã đặt sẵn `NODE_ENV=production`.
+2. Sau khi điền, bấm **Save, rebuild, and deploy**. Chỉ "Add" mà chưa Save thì biến không được lưu.
+3. Tạo service mới bằng Blueprint (New → Blueprint, repo `liledrics/ivehicle`, nhánh `main`): Render đọc `render.yaml` (chạy Node) và hỏi các biến bí mật. Đây là cách cho thành viên muốn tự dựng bản riêng.
+4. Lấy **URL thật** ở ngay dưới tên service trên dashboard. Mở `<URL>/health`, đúng khi thấy `{"ok":true,"devLogin":true}`. Bảng dữ liệu tự tạo khi máy chủ khởi động.
 5. Postgres `ivehicle-db` do Render tạo trước đây không còn dùng; người quản lý tự xoá nếu muốn, và nên xoá đúng tên đó.
 
 **c) Nạp dữ liệu demo** (từ máy cá nhân, cùng chuỗi Neon):

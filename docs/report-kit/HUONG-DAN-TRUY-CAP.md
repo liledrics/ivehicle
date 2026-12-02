@@ -9,7 +9,7 @@ Môi trường demo chỉ chứa **dữ liệu giả**. Ai có địa chỉ đ�
 | App kỹ thuật viên | Kỹ thuật viên | Expo Go trên iPhone (xem mục 3) |
 | App khách hàng | Khách hàng | Chỉ iOS, cần máy Mac có Xcode (xem mục 4) |
 
-`<URL demo>` là địa chỉ Render cấp cho service `ivehicle-api` (xem BAN-GIAO.md, mục 4). Người tạo service ghi lại URL đúng vào đây sau khi deploy: **(chưa có)**.
+`<URL demo>` là `https://ivehicle.onrender.com` (service `ivehicle` trên Render, xem BAN-GIAO.md, mục 4).
 
 ## 1. Tài khoản demo (dùng chung cả nhóm)
 

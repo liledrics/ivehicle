@@ -1,6 +1,6 @@
 # Render Blueprint: MÔI TRƯỜNG DEMO của iVehicle (API + /console + /field). Cơ sở dữ liệu ở Neon (Postgres free, không hết hạn). Chỉ chứa dữ liệu giả (npm run demo:reset).
 # Chưa có production. Khi có, tạo Blueprint riêng với ALLOW_DEV_LOGIN=false và KHÔNG đặt DEMO_MODE / DEMO_CLOCK_OFFSET_MIN / TEST_LOGIN_*.
-# Tạo trên Render: New → Blueprint → chọn repo này. Biến có `sync: false` Render sẽ hỏi giá trị lúc tạo; để trống nếu chưa dùng.
+# Tạo trên Render: New → Blueprint → chọn repo này. Biến có `sync: false` Render sẽ hỏi giá trị lúc tạo; DATABASE_URL bắt buộc, các biến còn lại để trống nếu chưa dùng.
 services:
   - type: web
     name: ivehicle-api
@@ -13,6 +13,8 @@ services:
     startCommand: node src/server.ts # migration tự chạy khi khởi động
     healthCheckPath: /health
     envVars:
+      - key: NODE_ENV
+        value: production # bắt buộc có DATABASE_URL (server.ts không dùng cơ sở dữ liệu tạm trên đĩa)
       - key: NODE_VERSION
         value: "26" # Node chạy thẳng TypeScript (type stripping), giống máy dev
       - key: DATABASE_URL

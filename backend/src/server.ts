@@ -12,7 +12,8 @@ const env = (name: string, fallback?: string) => {
   return value;
 };
 
-const db = await connect(env("DATABASE_URL", "pglite:./data/dev"));
+// production: không có DATABASE_URL thì dừng, không âm thầm ghi vào đĩa tạm (mất dữ liệu mỗi lần deploy).
+const db = await connect(env("DATABASE_URL", process.env.NODE_ENV === "production" ? undefined : "pglite:./data/dev"));
 await migrate(db);
 const app = buildApp({
   db,

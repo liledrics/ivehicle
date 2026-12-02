@@ -1,4 +1,5 @@
-# Render Blueprint: backend iVehicle (API + /console + /field) và PostgreSQL 16.
+# Render Blueprint: MÔI TRƯỜNG DEMO của iVehicle (API + /console + /field) và PostgreSQL 16. Chỉ chứa dữ liệu giả (npm run demo:reset).
+# Chưa có production. Khi có, tạo Blueprint riêng với ALLOW_DEV_LOGIN=false và KHÔNG đặt DEMO_MODE / DEMO_CLOCK_OFFSET_MIN / TEST_LOGIN_*.
 # Tạo trên Render: New → Blueprint → chọn repo này. Biến có `sync: false` Render sẽ hỏi giá trị lúc tạo; để trống nếu chưa dùng.
 services:
   - type: web
@@ -23,7 +24,11 @@ services:
       - key: TRUST_PROXY
         value: "true" # Render đứng trước app; cần để giới hạn đăng nhập theo IP thật của người dùng
       - key: ALLOW_DEV_LOGIN
-        value: "false" # không bao giờ bật trên máy chủ thật
+        value: "true" # demo: đăng nhập bằng email tài khoản demo, không cần mã. Ai có URL cũng vào được: chỉ để dữ liệu giả ở đây
+      - key: DEMO_MODE
+        value: "true"
+      - key: DEMO_CLOCK_OFFSET_MIN
+        value: "0" # lệch giờ máy chủ (phút) để chụp luồng ban đêm; đổi trong Render → Environment, xong đặt lại 0
       - key: GEMINI_API_KEY
         sync: false
       - key: VAPID_PUBLIC_KEY
@@ -34,7 +39,7 @@ services:
         sync: false
       # Chỉ để thử nhanh (mã đăng nhập cố định cho một tài khoản gara). Xoá hai biến này khi chạy thật.
       - key: TEST_LOGIN_EMAIL
-        sync: false
+        value: "admin@example.com,dieuphoi@example.com,thukho@example.com,ktv1@example.com,ktv2@example.com,ktv3@example.com,ktv4@example.com,ktv5@example.com,ktv6@example.com,ktv7@example.com,ktv8@example.com,ktv9@example.com" # tài khoản gara demo (npm run demo:reset); dùng chung TEST_LOGIN_CODE
       - key: TEST_LOGIN_CODE
         sync: false
 

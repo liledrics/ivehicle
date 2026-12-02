@@ -48,7 +48,8 @@ export function commonRoutes(ctx: Ctx) {
       if (recentFails(request.ip).length >= LOGIN_FAILS_PER_IP) throw new HttpError(429, "Sai mã quá nhiều lần. Thử lại sau 15 phút.");
       const fail = () => { loginFails.set(request.ip, [...recentFails(request.ip), now().getTime()]); return new HttpError(401, "Mã đăng nhập không đúng hoặc đã hết hạn"); };
       const fixed = options.testLogin, email = request.body.email.toLowerCase();
-      if (fixed && email === fixed.email.toLowerCase() && request.body.code === fixed.code) {
+      // TEST_LOGIN_EMAIL có thể là nhiều email, cách nhau bằng dấu phẩy: mọi tài khoản đó dùng chung một mã.
+      if (fixed && fixed.email.split(",").map((e) => e.trim().toLowerCase()).includes(email) && request.body.code === fixed.code) {
         const row = (await db.query("select * from users where email = $1 and role <> 'customer'", [email])).rows[0];
         if (row) { const user = toUser(row); return { token: await sessions.issue(user.id), user }; }
       }

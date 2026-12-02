@@ -67,6 +67,8 @@ test("test login: a fixed code works only for that existing garage account", asy
   assert.equal((await code("fixed@example.com", "1")).status, 200); // reusable
   assert.equal((await code("fixed@example.com", "2")).status, 401);
   assert.equal((await code("other@example.com", "1")).status, 401);
+  await login("fixed2@example.com", "technician");
+  assert.equal((await code("fixed2@example.com", "1")).body.user.role, "technician"); // a second listed account shares the code
 });
 
 test("sign-in codes: 10 wrong tries from one IP lock that IP out for 15 minutes, other IPs are unaffected", async () => {

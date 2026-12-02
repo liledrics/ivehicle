@@ -9,7 +9,8 @@
     "test:customer": "node --test test/customer.test.ts",
     "test:field": "node --test test/field.test.ts",
     "test:console": "node --test test/console.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "demo:reset": "node scripts/demo-reset.ts"
   },
   "type": "module",
   "dependencies": {

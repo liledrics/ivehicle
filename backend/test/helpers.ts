@@ -26,7 +26,7 @@ before(async () => {
   await migrate(db); // idempotent
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   applePrivateKey = privateKey;
-  app = buildApp({ db, sessionSecret, appleBundleId: "com.ivehicle.customer", allowDevLogin: true, appleKeys: async () => publicKey, now: () => now, push: fakePush, webPush: { publicKey: "test-vapid-public-key", send: fakeWebPush }, escalateToAdminAfterMin: 10, testLogin: { email: "fixed@example.com", code: "1" } });
+  app = buildApp({ db, sessionSecret, appleBundleId: "com.ivehicle.customer", allowDevLogin: true, appleKeys: async () => publicKey, now: () => now, push: fakePush, webPush: { publicKey: "test-vapid-public-key", send: fakeWebPush }, escalateToAdminAfterMin: 10, testLogin: { email: "fixed@example.com, fixed2@example.com", code: "1" } });
 });
 after(async () => { await app.close(); await db.close(); });
 

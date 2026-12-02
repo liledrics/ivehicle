@@ -18,8 +18,8 @@ Danh sách thành viên và quyền cụ thể: **[CẦN XÁC NHẬN, chưa có]
 
 | Thứ cần giữ | Dùng cho | Nơi đặt |
 |---|---|---|
-| Tài khoản Northflank (service backend, addon Postgres) | Máy chủ demo | Mời thêm thành viên vào team Northflank để không phụ thuộc một người |
-| Chuỗi kết nối Postgres (truy cập từ ngoài) | Chạy `npm run demo:reset` từ máy cá nhân | Trình quản lý mật khẩu dùng chung (ví dụ Bitwarden Organization gói free) |
+| Tài khoản Render (service `ivehicle-api`) và Neon (project Postgres) | Máy chủ và cơ sở dữ liệu demo | Mời thêm thành viên vào workspace Render và project Neon |
+| Chuỗi kết nối Neon (`DATABASE_URL`) | Máy chủ Render và `npm run demo:reset` | Trình quản lý mật khẩu dùng chung (ví dụ Bitwarden Organization gói free) |
 | `SESSION_SECRET` | Ký phiên đăng nhập | Render tự sinh; không cần chia sẻ |
 | `GEMINI_API_KEY` | Trợ lý AI | Biến môi trường (secret) của service; bản sao trong trình quản lý mật khẩu |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web Push console | Biến môi trường (secret) của service |
@@ -49,45 +49,37 @@ EXPO_PUBLIC_API_URL=http://localhost:8080 npx expo start
 npm test && npx tsc --noEmit
 ```
 
-## 4. Deploy môi trường demo (Northflank)
+## 4. Deploy môi trường demo (Render + Neon, miễn phí)
 
-Môi trường demo chính của nhóm chạy trên **Northflank** (gói free: chạy liên tục, không ngủ). Backend đóng gói bằng `backend/Dockerfile`. Tên mục trên giao diện Northflank có thể khác đôi chút so với dưới đây.
+Máy chủ chạy trên **Render** (`render.yaml`). Cơ sở dữ liệu ở **Neon** (Postgres free, 1 GB, không hết hạn).
 
-1. Đăng ký Northflank, nối tài khoản GitHub, tạo một project (vùng gần Việt Nam nhất có sẵn).
-2. **Cơ sở dữ liệu:** trong project → Addons → tạo **PostgreSQL** (chọn bản 16 nếu có). Nếu gói free không cho tạo addon, dùng **Neon** (neon.com, gói Free) và chép connection string của Neon.
-3. **Service:** Create → **Combined service** (build và chạy cùng chỗ):
-   - Repository: `liledrics/ivehicle`, nhánh `main`.
-   - Build type: **Dockerfile**. Build context `/backend`, Dockerfile `/backend/Dockerfile`.
-   - Port: `8080`, giao thức **HTTP**, bật **Public** để có URL.
-4. **Biến môi trường** của service:
+**a) Tạo cơ sở dữ liệu Neon**
+1. Đăng ký neon.com (gói Free), tạo project ở vùng gần Việt Nam nhất (ví dụ Singapore), Postgres 16 nếu có lựa chọn.
+2. Mục Connect → chọn chuỗi kết nối **không pooled** (host không có `-pooler`), chép lại. Chuỗi có dạng `postgresql://user:pass@ep-…neon.tech/neondb?sslmode=require&channel_binding=require`.
+3. Sửa đuôi thành `?sslmode=verify-full` (bỏ `channel_binding`) để thư viện `pg` không cảnh báo. Chuỗi này là **khoá bí mật**: chỉ lưu trong trình quản lý mật khẩu của nhóm.
 
-   | Biến | Giá trị |
-   |---|---|
-   | `DATABASE_URL` | Connection string của Postgres. Với addon Northflank: Linked addons / secret group → nối addon vào service và ánh xạ chuỗi kết nối của addon thành `DATABASE_URL`. Mình **không chắc** tên biến mà addon xuất ra; chọn biến có dạng `postgresql://…` |
-   | `SESSION_SECRET` | Chuỗi ngẫu nhiên dài ≥ 32 ký tự (`openssl rand -base64 48`). Lưu dạng secret |
-   | `ALLOW_DEV_LOGIN` | `true` |
-   | `DEMO_MODE` | `true` |
-   | `DEMO_CLOCK_OFFSET_MIN` | `0` |
-   | `TRUST_PROXY` | `true` |
-   | `TEST_LOGIN_EMAIL` | `admin@example.com,dieuphoi@example.com,thukho@example.com,ktv1@example.com,ktv2@example.com,ktv3@example.com,ktv4@example.com,ktv5@example.com,ktv6@example.com,ktv7@example.com,ktv8@example.com,ktv9@example.com` |
-   | `TEST_LOGIN_CODE` | Mã chung của nhóm (secret) |
-   | `GEMINI_API_KEY`, `VAPID_*` | Tuỳ chọn (secret) |
+**b) Máy chủ Render**
+1. Render → New → Blueprint → repo `liledrics/ivehicle`, nhánh `main` (service đã có thì Render đồng bộ theo `render.yaml` mới).
+2. Điền biến Render hỏi: `DATABASE_URL` = chuỗi Neon ở trên; `TEST_LOGIN_CODE`; tuỳ chọn `GEMINI_API_KEY`, `VAPID_*`. Các biến khác đã có sẵn trong `render.yaml`.
+3. Service đã tạo trước đó: vào service → Environment → sửa `DATABASE_URL` thành chuỗi Neon → Save (Render tự deploy lại).
+4. Lấy **URL thật** ở ngay dưới tên service trên dashboard (có thể khác `ivehicle-api.onrender.com`). Mở `<URL>/health`, đúng khi thấy `{"ok":true,"devLogin":true}`. Bảng dữ liệu tự tạo khi máy chủ khởi động.
+5. Postgres `ivehicle-db` do Render tạo trước đây không còn dùng; người quản lý tự xoá nếu muốn, và nên xoá đúng tên đó.
 
-5. Deploy, chờ trạng thái chạy, mở `https://<URL Northflank>/health`. Đúng khi thấy `{"ok":true,"devLogin":true}`. Bảng dữ liệu tự tạo khi máy chủ khởi động.
-6. Nạp dữ liệu demo từ máy cá nhân, dùng chuỗi kết nối Postgres **truy cập từ ngoài** (bật External access của addon nếu Northflank yêu cầu; với Neon thì dùng luôn connection string):
-   ```bash
-   cd backend && DEMO_MODE=true DATABASE_URL='<connection string>' npm run demo:reset
-   ```
-   Báo lỗi SSL thì thử thêm `?sslmode=no-verify` vào cuối chuỗi. Mình chưa thử với Northflank.
-7. Có URL thật thì sửa ba chỗ rồi push:
-   - `APIConfig.productionURL` trong `iVehicle/App/APIClient.swift`.
-   - `eas.json` của app KTV (repo `ivehicle-backend`).
-   - `HUONG-DAN-TRUY-CAP.md`.
-8. Northflank tự build lại khi có commit mới trên `main`, nếu bật CI cho service.
+**c) Nạp dữ liệu demo** (từ máy cá nhân, cùng chuỗi Neon):
+```bash
+cd backend && npm install && DEMO_MODE=true DATABASE_URL='<chuỗi Neon>' npm run demo:reset
+```
 
-Mời thêm thành viên vào team Northflank để không phụ thuộc một người.
+**d) Cập nhật URL thật** ở ba chỗ rồi push:
+- `APIConfig.productionURL` trong `iVehicle/App/APIClient.swift`.
+- `eas.json` của app KTV.
+- `HUONG-DAN-TRUY-CAP.md`.
 
-**Render (phương án dự phòng):** `render.yaml` vẫn còn trong repo, có thể dùng để mỗi thành viên tự dựng một bản riêng. Gói free của Render cho máy chủ ngủ sau khoảng 15 phút không có truy cập.
+**Mời thành viên vào workspace Render và project Neon** để không phụ thuộc một người.
+
+Giới hạn của Render free: máy chủ ngủ sau khoảng 15 phút không có truy cập, và lần mở đầu tiên chậm khoảng một phút. Khi máy chủ ngủ, cảnh báo và chuyển cấp không chạy, nên lúc chụp luồng cảnh báo hãy giữ một tab console mở. Dữ liệu nằm ở Neon nên không mất khi máy chủ ngủ.
+
+**Phương án khác (máy chủ không ngủ):** Northflank, build từ `backend/Dockerfile` (context `/backend`, port `8080`), dùng các biến môi trường như trong `render.yaml`.
 
 Máy chủ từ chối khởi động nếu có `DEMO_CLOCK_OFFSET_MIN` mà thiếu `DEMO_MODE=true`. Khi làm production phải dùng service riêng: tắt dev login và không đặt các biến `DEMO_*` hay `TEST_LOGIN_*`.
 

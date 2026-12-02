@@ -9,7 +9,7 @@ Môi trường demo chỉ chứa **dữ liệu giả**. Ai có địa chỉ đ�
 | App kỹ thuật viên | Kỹ thuật viên | Expo Go trên iPhone (xem mục 3) |
 | App khách hàng | Khách hàng | Chỉ iOS, cần máy Mac có Xcode (xem mục 4) |
 
-`<URL demo>` là địa chỉ Northflank cấp cho service backend (xem BAN-GIAO.md, mục 4). Người tạo service ghi lại URL đúng vào đây sau khi deploy: **(chưa có)**.
+`<URL demo>` là địa chỉ Render cấp cho service `ivehicle-api` (xem BAN-GIAO.md, mục 4). Người tạo service ghi lại URL đúng vào đây sau khi deploy: **(chưa có)**.
 
 ## 1. Tài khoản demo (dùng chung cả nhóm)
 
@@ -31,7 +31,7 @@ Vì dùng chung tài khoản, hai người cùng thao tác một ca sẽ thấy 
 
 1. Mở `https://<URL demo>/console`.
 2. Bấm "Máy chủ dev", nhập email, chọn đúng vai trò, bấm "Đăng nhập dev".
-3. Máy chủ demo chạy trên Northflank gói free, không ngủ. Nếu nhóm dùng bản Render dự phòng thì lần mở đầu tiên có thể mất khoảng một phút vì máy chủ đang thức dậy.
+3. Gói Render free cho máy chủ **ngủ sau khoảng 15 phút không có truy cập**. Lần mở đầu tiên có thể mất khoảng một phút, cứ chờ rồi tải lại trang. Dữ liệu nằm ở Neon nên không mất khi máy chủ ngủ.
 
 Thông báo đẩy của console ("Bật thông báo trên máy này"):
 - Chạy được trên Chrome máy tính.
@@ -86,18 +86,18 @@ Các tính năng cần iPhone thật như camera, đọc chữ từ ảnh giấy
 
 ## 5. Reset dữ liệu demo
 
-Lệnh reset **xoá toàn bộ** dữ liệu rồi dựng lại bộ dữ liệu mẫu, khoảng 1 phút. Cần Node.js 20 trở lên, mã nguồn repo `ivehicle`, và **chuỗi kết nối Postgres** của môi trường demo. Chuỗi này là khoá bí mật: lấy từ người quản lý Northflank, không ghi vào tài liệu.
+Lệnh reset **xoá toàn bộ** dữ liệu rồi dựng lại bộ dữ liệu mẫu, khoảng 1 phút. Cần Node.js 20 trở lên, mã nguồn repo `ivehicle`, và **chuỗi kết nối Neon** của môi trường demo. Chuỗi này là khoá bí mật: lấy từ người quản lý, không ghi vào tài liệu.
 
 ```bash
 cd ivehicle/backend && npm install
-DEMO_MODE=true DATABASE_URL='<chuỗi kết nối Postgres>' npm run demo:reset
+DEMO_MODE=true DATABASE_URL='<chuỗi kết nối Neon>' npm run demo:reset
 ```
-- Nếu báo lỗi SSL: thêm `?sslmode=no-verify` vào cuối chuỗi. Mình chưa thử với Northflank.
+- Dùng chuỗi có `?sslmode=verify-full` (BAN-GIAO.md, mục 4a).
 - Sau khi reset, mọi người phải đăng nhập lại.
 
 ## 6. Giả lập giờ để chụp luồng ban đêm
 
-1. Northflank → service backend → Environment → đặt `DEMO_CLOCK_OFFSET_MIN` bằng số phút cần lệch, ví dụ đang 15:00 muốn thành 23:00 thì đặt `480`. Lưu lại và khởi động lại service (Northflank thường tự làm khi đổi biến).
+1. Render → service `ivehicle-api` → Environment → đặt `DEMO_CLOCK_OFFSET_MIN` bằng số phút cần lệch, ví dụ đang 15:00 muốn thành 23:00 thì đặt `480`. Lưu lại; Render sẽ khởi động lại service.
 2. Tạo yêu cầu cứu hộ mới: giá ước tính sẽ có phụ phí đêm (ô tô +200.000 đ, xe máy +100.000 đ).
 3. Chụp xong thì đặt lại `0`.
 
@@ -110,7 +110,7 @@ Giới hạn:
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Trang tải rất lâu hoặc lỗi 502 | Máy chủ đang khởi động lại (sau khi đổi biến hoặc có commit mới). Chờ vài phút rồi tải lại |
+| Trang tải rất lâu hoặc lỗi 502 lần đầu | Máy chủ free đang thức dậy, hoặc đang deploy lại. Chờ khoảng một phút rồi tải lại |
 | "Không kết nối được máy chủ iVehicle" trên app | Kiểm tra `EXPO_PUBLIC_API_URL` hoặc `-APIBaseURL` có đúng `https://` và đúng URL demo |
 | Không thấy form "Máy chủ dev" | Máy chủ chưa bật `ALLOW_DEV_LOGIN=true` |
 | "Sai mã quá nhiều lần" | Một IP nhập sai 10 lần trong 15 phút bị chặn. Chờ 15 phút |

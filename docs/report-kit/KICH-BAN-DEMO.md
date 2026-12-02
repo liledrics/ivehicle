@@ -71,7 +71,7 @@ Hệ thống **không có báo cáo doanh thu hay thống kê theo thời gian**
 | D7 | Người quản lý máy chủ demo | Đặt lại `DEMO_CLOCK_OFFSET_MIN=0` | — | — |
 
 Lưu ý:
-- Cảnh báo cần máy chủ đang chạy. Nếu dùng bản Render dự phòng (gói free ngủ khi không có truy cập), giữ một tab console mở trong lúc chờ.
+- Cảnh báo cần máy chủ đang thức. Gói Render free ngủ nếu không có ai mở trang, nên giữ một tab console mở trong lúc chờ.
 - Bước D6 làm khi KTV không còn việc mở; trong dữ liệu mẫu chỉ `ktv1`, `ktv2` hết ca được ngay. Cách nhanh nhất là admin "Kết thúc ca" từng KTV ở Đội xe.
 
 ## E. Nhánh ngoại lệ

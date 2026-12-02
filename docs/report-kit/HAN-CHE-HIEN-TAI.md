@@ -27,8 +27,8 @@
 - **ETA và quãng đường:** tính theo đường chim bay × 1,3, không tính giao thông.
 - **Realtime, bộ quét cảnh báo và giới hạn đăng nhập:** chạy trong một tiến trình, chỉ đúng khi có một máy chủ.
 - **Hạ tầng demo miễn phí:**
-  - Northflank gói free: tài nguyên nhỏ, giới hạn số service và addon. Mình chưa kiểm chứng giới hạn cụ thể.
-  - Render (dự phòng): máy chủ ngủ sau khoảng 15 phút không có truy cập. Khi ngủ, cảnh báo và chuyển cấp không chạy; Postgres gói free có thời hạn.
+  - Render free: máy chủ ngủ sau khoảng 15 phút không có truy cập. Khi ngủ, cảnh báo và chuyển cấp không chạy; lần mở đầu tiên chậm.
+  - Neon free: 1 GB lưu trữ mỗi project, giới hạn giờ tính toán mỗi tháng (đủ cho demo).
 - **Ảnh:** lưu trong Postgres, phù hợp khi số lượng ít.
 - **Giả lập giờ:** chỉ đổi giờ của máy chủ; giờ hiển thị trên thiết bị vẫn là giờ thật. Một số cột `created_at` do CSDL tự điền theo giờ thật.
 

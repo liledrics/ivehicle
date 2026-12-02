@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { gemini } from "./ai.ts";
 import { apns } from "./push.ts";
 import { webPushSender } from "./webPush.ts";
+import { demoClock } from "./demoClock.ts";
 import { buildApp } from "./app.ts";
 import { connect, migrate } from "./db.ts";
 
@@ -33,8 +34,10 @@ const app = buildApp({
   // Tài khoản thử: TEST_LOGIN_EMAIL + TEST_LOGIN_CODE (mã cố định, dùng lại được). Tài khoản phải là tài khoản gara đã có.
   testLogin: process.env.TEST_LOGIN_EMAIL && process.env.TEST_LOGIN_CODE ? { email: process.env.TEST_LOGIN_EMAIL, code: process.env.TEST_LOGIN_CODE } : undefined,
   trustProxy: process.env.TRUST_PROXY === "true",
+  now: demoClock(process.env), // undefined = giờ thật; chỉ môi trường demo mới lệch được giờ
   logger: true,
 });
+if (process.env.DEMO_CLOCK_OFFSET_MIN && process.env.DEMO_CLOCK_OFFSET_MIN !== "0") app.log.warn({ offsetMin: Number(process.env.DEMO_CLOCK_OFFSET_MIN) }, "DEMO clock: server time is shifted (demo only)");
 if (process.env.TEST_LOGIN_EMAIL && process.env.TEST_LOGIN_CODE) app.log.warn("TEST_LOGIN is on: one garage account signs in with a fixed code. Remove TEST_LOGIN_* before real use.");
 if (process.env.ALLOW_DEV_LOGIN === "true") app.log.warn("ALLOW_DEV_LOGIN is on: anyone can sign in with just an email. Never enable this in production.");
 

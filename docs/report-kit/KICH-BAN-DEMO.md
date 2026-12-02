@@ -63,15 +63,15 @@ Hệ thống **không có báo cáo doanh thu hay thống kê theo thời gian**
 | # | Vai trò | Thao tác | Kết quả mong đợi | Ảnh |
 |---|---|---|---|---|
 | D1 | Điều phối | Mở ca mẫu đêm (khách `khach2`, sự cố kéo xe) | Ước tính ghi "ngoài giờ" | `D01-ca-dem-phu-phi.png` |
-| D2 | Người quản lý Render | Đặt `DEMO_CLOCK_OFFSET_MIN` để giờ máy chủ rơi vào 22h–6h, chờ khởi động lại | — | — |
+| D2 | Người quản lý máy chủ demo | Đặt `DEMO_CLOCK_OFFSET_MIN` để giờ máy chủ rơi vào 22h–6h, chờ khởi động lại | — | — |
 | D3 | Khách | Gửi yêu cầu cứu hộ mới | Giá ước tính đã cộng phụ phí đêm | `D03-khach-phu-phi-dem.png` |
 | D4 | Điều phối | Không giao, chờ quá 3 phút | Toast và tiếng báo "chờ quá 3 phút chưa được giao" | `D04-canh-bao-3-phut.png` |
 | D5 | (chờ thêm) | Chưa ai xử lý quá 10 phút | Cảnh báo "[Chuyển admin] …" trên console của admin | `D05-chuyen-cap-admin.png` |
 | D6 | Mọi KTV hết ca, khách gửi yêu cầu mới | — | Băng đỏ "Không có kỹ thuật viên nào trong ca" kèm hotline | `D06-khong-co-ktv.png` |
-| D7 | Người quản lý Render | Đặt lại `DEMO_CLOCK_OFFSET_MIN=0` | — | — |
+| D7 | Người quản lý máy chủ demo | Đặt lại `DEMO_CLOCK_OFFSET_MIN=0` | — | — |
 
 Lưu ý:
-- Cảnh báo cần máy chủ đang thức. Gói free sẽ ngủ nếu không có ai mở trang, nên giữ một tab console mở trong lúc chờ.
+- Cảnh báo cần máy chủ đang chạy. Nếu dùng bản Render dự phòng (gói free ngủ khi không có truy cập), giữ một tab console mở trong lúc chờ.
 - Bước D6 làm khi KTV không còn việc mở; trong dữ liệu mẫu chỉ `ktv1`, `ktv2` hết ca được ngay. Cách nhanh nhất là admin "Kết thúc ca" từng KTV ở Đội xe.
 
 ## E. Nhánh ngoại lệ

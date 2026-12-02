@@ -15,7 +15,7 @@
 - **Thông báo đẩy APNs cho app khách:** cần Apple Developer và khoá `.p8`.
 - **Web Push cho console:** đã kiểm tra phần ký và mã hoá; chưa gửi tới trình duyệt thật. Trên iPhone phải thêm trang ra Màn hình chính, và có thể còn cần file manifest (chưa chắc).
 - **Gửi vị trí khi app KTV chạy nền:** cần bản build EAS; Expo Go không hỗ trợ.
-- **Trợ lý AI trên môi trường demo:** cần đặt `GEMINI_API_KEY` trên Render.
+- **Trợ lý AI trên môi trường demo:** cần đặt `GEMINI_API_KEY` cho máy chủ demo.
 
 ## Dữ liệu tạm
 - **Chi nhánh:** địa chỉ và toạ độ đặt gần trung tâm quận, có thể lệch khoảng 3 km (`catalog.ts`).
@@ -26,10 +26,9 @@
 ## Giới hạn kỹ thuật
 - **ETA và quãng đường:** tính theo đường chim bay × 1,3, không tính giao thông.
 - **Realtime, bộ quét cảnh báo và giới hạn đăng nhập:** chạy trong một tiến trình, chỉ đúng khi có một máy chủ.
-- **Render gói free:**
-  - Máy chủ ngủ sau khoảng 15 phút không có truy cập. Khi ngủ, cảnh báo và chuyển cấp không chạy.
-  - Lần mở đầu tiên chậm.
-  - Postgres gói free có thời hạn; mình chưa kiểm chứng chính xác bao lâu.
+- **Hạ tầng demo miễn phí:**
+  - Northflank gói free: tài nguyên nhỏ, giới hạn số service và addon. Mình chưa kiểm chứng giới hạn cụ thể.
+  - Render (dự phòng): máy chủ ngủ sau khoảng 15 phút không có truy cập. Khi ngủ, cảnh báo và chuyển cấp không chạy; Postgres gói free có thời hạn.
 - **Ảnh:** lưu trong Postgres, phù hợp khi số lượng ít.
 - **Giả lập giờ:** chỉ đổi giờ của máy chủ; giờ hiển thị trên thiết bị vẫn là giờ thật. Một số cột `created_at` do CSDL tự điền theo giờ thật.
 

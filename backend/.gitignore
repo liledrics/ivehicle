@@ -3,3 +3,4 @@ data/
 .env
 secrets/
 *.p8
+!/public/ktv/assets/node_modules/

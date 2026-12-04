@@ -6,6 +6,7 @@ Môi trường demo chỉ chứa **dữ liệu giả**. Ai có địa chỉ đ�
 |---|---|---|
 | Console web | Điều phối, thủ kho, quản trị | Trình duyệt: `https://<URL demo>/console` |
 | Trang kỹ thuật viên (web) | Kỹ thuật viên | Trình duyệt (Safari trên iPhone): `https://<URL demo>/field` |
+| App kỹ thuật viên (bản web) | Kỹ thuật viên | Trình duyệt: `https://<URL demo>/ktv`, không cần cài gì (xem mục 3) |
 | App kỹ thuật viên | Kỹ thuật viên | Expo Go trên iPhone (xem mục 3) |
 | App khách hàng | Khách hàng | Chỉ iOS, cần máy Mac có Xcode (xem mục 4) |
 
@@ -38,6 +39,12 @@ Thông báo đẩy của console ("Bật thông báo trên máy này"):
 - Trên iPhone, cần thêm trang vào Màn hình chính trước. Tính năng này **chưa kiểm thử** trên iPhone.
 
 ## 3. App kỹ thuật viên (Expo, iPhone)
+
+**Cách nhanh nhất: bản web.** Mở `https://<URL demo>/ktv` trên Safari/Chrome (điện thoại hoặc máy tính), đăng nhập bằng email `ktv…@example.com` và mã chung (xem bước 4 dưới). Giao diện giống app; khác ở chỗ:
+- Bản đồ là OpenStreetMap nhúng, chỉ có một ghim; các điểm còn lại liệt kê bên dưới bản đồ.
+- Không gửi vị trí khi tắt tab; quét mã vạch phụ tùng và chụp ảnh trên web **chưa kiểm thử**.
+
+Cần ảnh chụp đúng app trên iPhone thì làm theo các bước dưới.
 
 Cần: một máy tính có Node.js 20 trở lên và Git, cùng iPhone đã cài **Expo Go** từ App Store.
 

@@ -49,6 +49,12 @@ EXPO_PUBLIC_API_URL=http://localhost:8080 npx expo start
 npm test && npx tsc --noEmit
 ```
 
+Bản web của app KTV (`/ktv`) là file build sẵn trong `backend/public/ktv`, do backend phục vụ. Sửa app KTV xong thì build lại và chép vào repo `ivehicle` rồi commit:
+```bash
+cd apps/technician && npm run build:web
+rm -rf <repo ivehicle>/backend/public/ktv && cp -R dist-web <repo ivehicle>/backend/public/ktv
+```
+
 ## 4. Deploy môi trường demo (Render + Neon, miễn phí)
 
 Máy chủ chạy trên **Render** (`render.yaml`). Cơ sở dữ liệu ở **Neon** (Postgres free, 1 GB, không hết hạn).

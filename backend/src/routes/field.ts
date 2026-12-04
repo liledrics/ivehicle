@@ -126,6 +126,25 @@ export function fieldRoutes(ctx: Ctx) {
       },
     }));
 
+  /** Xác nhận xe khi tới nơi: đúng biển số, đúng hãng/mẫu, hiện trường an toàn. Có điều không khớp thì phải ghi chú và điều phối được báo ngay. */
+  app.post("/rescue/requests/:id/vehicle-check", { preHandler: authenticate, schema: { params: idParams, body: { type: "object", additionalProperties: false, required: ["plateMatches", "modelMatches", "sceneSafe"], properties: {
+    plateMatches: { type: "boolean" }, modelMatches: { type: "boolean" }, sceneSafe: { type: "boolean" }, note: { type: "string", maxLength: 500 },
+  } } } }, async (request: JobRequest<{ plateMatches: boolean; modelMatches: boolean; sceneSafe: boolean; note?: string }>) => {
+    const user = request.user, b = request.body, note = (b.note ?? "").trim();
+    const problems = [!b.plateMatches && "biển số không khớp", !b.modelMatches && "hãng/mẫu xe không khớp", !b.sceneSafe && "hiện trường chưa an toàn"].filter(Boolean) as string[];
+    if (problems.length && !note) throw new HttpError(422, "Ghi rõ điều không khớp hoặc chưa an toàn");
+    let plateNumber = "";
+    const job = await changeJob(user, request.params.id, async (tx, job) => {
+      assignedTechnician(user)(job);
+      if (job.status !== "on_site") throw new HttpError(409, "Chỉ xác nhận xe khi đã tới nơi");
+      plateNumber = plate(job);
+      await tx.query("update rescue_requests set vehicle_check = $2, plate_confirmed = $3, updated_at = $4 where id = $1",
+        [job.id, JSON.stringify({ plateMatches: b.plateMatches, modelMatches: b.modelMatches, sceneSafe: b.sceneSafe, note, checkedAt: now().toISOString() }), b.plateMatches, now()]);
+    });
+    if (problems.length) alertDispatch(user, "dispatch", `${plateNumber}: ${problems.join(", ")}${note ? ` · ${note}` : ""}`);
+    return job;
+  });
+
   app.post("/rescue/requests/:id/diagnosis", {
     preHandler: authenticate,
     schema: { params: idParams, body: { type: "object", additionalProperties: false, required: ["category", "note", "resolution", "plateConfirmed"], properties: {
@@ -255,6 +274,14 @@ export function fieldRoutes(ctx: Ctx) {
   });
 
   app.get("/field", async (_request, reply) => sendWeb(reply, "field.html"));
+
+  // App kỹ thuật viên bản web (Expo export, apps/technician: npm run build:web), cùng địa chỉ với API nên không cần CORS.
+  app.get("/ktv", async (_request, reply) => reply.redirect("/ktv/"));
+  app.get("/ktv/*", async (request: FastifyRequest<{ Params: { "*": string } }>, reply) => {
+    const path = request.params["*"];
+    const isFile = /^[\w@./-]+\.\w+$/.test(path) && !path.split("/").includes("..");
+    return sendWeb(reply, `ktv/${isFile ? path : "index.html"}`).catch(() => reply.status(404).type("application/json").send({ error: "Không tìm thấy" }));
+  });
 }
 
 declare module "fastify" { interface FastifyInstance { expireOffers(): Promise<number> } }

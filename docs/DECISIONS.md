@@ -9,3 +9,4 @@
 - 2026-12-01 · "Không có thợ trong ca" chỉ báo phía nhân viên (console + push, kèm hotline tạm 0877641933); app khách không đổi.
 - 2026-12-01 · Phụ phí ngoài giờ giữ nguyên khung 22:00–06:00 ở `catalog.ts`; giờ hành chính (`BUSINESS_HOURS`) chưa chốt nên chưa đổi cách tính phí.
 - 2026-12-01 · Chốt: chuyển lên admin sau 10 phút chưa xử lý; vị trí xe cũ hơn 15 phút (hoặc chưa có) bị đánh dấu "vị trí không cập nhật".
+- App KTV bản web: Expo web export do backend phục vụ ở /ktv (cùng địa chỉ API, không cần CORS hay hosting riêng); bản đồ web dùng OpenStreetMap nhúng vì react-native-maps không chạy trên web.

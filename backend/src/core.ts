@@ -81,6 +81,7 @@ export const toJob = (r: Row, events: Row[], parts: Row[], photos: Row[], quotes
     parts: used, partsTotalVnd: used.reduce((sum, p) => sum + p.totalVnd, 0),
     photos: photos.map((p) => ({ id: p.id, stage: p.stage, createdAt: p.created_at })),
     etaMinutes: r.status === "en_route" && vanLocated ? etaMinutes({ latitude: r.van_latitude, longitude: r.van_longitude }, { latitude: r.latitude, longitude: r.longitude }) : null,
+    vehicleCheck: r.vehicle_check ?? null, // { plateMatches, modelMatches, sceneSafe, note, checkedAt }
     diagnosis: r.diagnosis_category ? { category: r.diagnosis_category, note: r.diagnosis_note, safetyNote: r.safety_note, plateConfirmed: r.plate_confirmed, resolution: r.resolution } : null,
     // Customers see a quote only once dispatch has sent it; drafts and returned drafts stay internal.
     quotes: quotes.map(toQuote), currentQuote: quotes[0] ? toQuote(quotes[0]) : null,
@@ -124,11 +125,11 @@ export interface MoveOptions {
 }
 export type JobRequest<B = { note?: string }> = FastifyRequest<{ Params: { id: string }; Body: B }>;
 
-const webTypes: Record<string, string> = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", ttf: "font/ttf" };
+const webTypes: Record<string, string> = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", ttf: "font/ttf", png: "image/png", ico: "image/x-icon", json: "application/json" };
 /** Serves a file from public/ (the console and technician pages and their shared assets). */
 export async function sendWeb(reply: FastifyReply, file: string) {
-  return reply.type(webTypes[file.split(".").pop()!]!)
-    .header("content-security-policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; frame-ancestors 'none'")
+  return reply.type(webTypes[file.split(".").pop()!] ?? "application/octet-stream")
+    .header("content-security-policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; media-src 'self' blob:; frame-src https://www.openstreetmap.org; frame-ancestors 'none'")
     .send(await readFile(new URL(`../public/${file}`, import.meta.url)));
 }
 

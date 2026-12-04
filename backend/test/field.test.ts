@@ -222,3 +222,28 @@ test("phones: each side sees the other's number only while the job runs", async 
   assert.equal(ended.customer.phone, null);
   assert.equal((await call("PATCH", "/me", owner, { phone: "" })).body.phone, "");
 });
+
+test("technician: vehicle check on site, a mismatch needs a note and is stored with the job", async () => {
+  const s = await fieldScene("f9");
+  const check = (body: object) => call("POST", `/rescue/requests/${s.job.id}/vehicle-check`, s.tech, body);
+  const ok = { plateMatches: true, modelMatches: true, sceneSafe: true };
+  assert.equal((await check(ok)).status, 409); // not on site yet
+  await call("POST", `/rescue/requests/${s.job.id}/accept`, s.tech, {});
+  await call("POST", `/rescue/requests/${s.job.id}/status`, s.tech, { status: "on_site", ...near });
+  assert.equal((await call("POST", `/rescue/requests/${s.job.id}/vehicle-check`, s.owner, ok)).status, 403);
+  assert.equal((await check({ ...ok, modelMatches: false })).status, 422); // mismatch without a note
+  const stored = (await check({ ...ok, modelMatches: false, note: "Xe là City đời cũ, khách xác nhận đúng xe" })).body;
+  assert.deepEqual([stored.vehicleCheck.plateMatches, stored.vehicleCheck.modelMatches, stored.vehicleCheck.note], [true, false, "Xe là City đời cũ, khách xác nhận đúng xe"]);
+  assert.equal((await check(ok)).body.vehicleCheck.modelMatches, true); // can be redone
+});
+
+test("technician web app: /ktv serves the Expo web build, deep links fall back to index.html, no path escape", async () => {
+  const get = (url: string) => app.inject({ method: "GET", url });
+  assert.equal((await get("/ktv")).statusCode, 302);
+  const home = await get("/ktv/");
+  assert.equal(home.statusCode, 200);
+  assert.match(home.body, /\/ktv\/_expo\/static\/js\/web\//);
+  assert.equal((await get("/ktv/jobs/123")).body, home.body);
+  assert.equal((await get("/ktv/../package.json")).statusCode, 404);
+  assert.equal((await get("/ktv/%2e%2e/package.json")).statusCode, 404);
+});

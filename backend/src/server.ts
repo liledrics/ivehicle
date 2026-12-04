@@ -6,6 +6,9 @@ import { demoClock } from "./demoClock.ts";
 import { buildApp } from "./app.ts";
 import { connect, migrate } from "./db.ts";
 
+// Ô nhập biến trên Render cho xuống dòng: "true\n" hay mã có dấu cách thừa sẽ không khớp. Bỏ khoảng trắng hai đầu mọi biến trước khi đọc.
+for (const [name, value] of Object.entries(process.env)) if (value !== undefined) process.env[name] = value.trim();
+
 const env = (name: string, fallback?: string) => {
   const value = process.env[name] ?? fallback;
   if (value === undefined || value === "") throw new Error(`Missing environment variable ${name} (see .env.example)`);
